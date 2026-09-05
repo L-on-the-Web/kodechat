@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>webpage</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/7.14.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/7.14.0/firebase-database.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/7.14.0/firebase-storage.js"></script>
+</head>
+
+<body>
+  <header>
+    <h1>website</h1>
+  </header>
+
+  <div id="main-container">
+    <div id="chat-section">
+      <div id="chat-container">
+        <div id="message-container"></div>
+        <div id="typingBox"></div>
+
+        <input type="text" id="username-input" placeholder="Your username">
+        <input type="text" id="receiver-input" placeholder="Username to chat with">
+        <input type="text" id="message-input" placeholder="Type your message...">
+        <button id="send-button">Send ✈️</button><br>
+
+        <input type="file" id="image-input" accept="image/*">
+        <button id="send-image-button">Send Image</button>
+        <button id="recordVoice">🎙 Record Voice</button>
+        <button id="sendCompliment">Send Compliment ❤️</button>
+      </div>
+
+      <button id="toggleDrawPanel">🖊 Draw Panel</button>
+      <button id="toggleInstaPanel">📸 Instagram Panel</button>
+    </div>
+
+    <div id="draw-section">
+      <h3>Draw & Share</h3>
+      <canvas id="drawCanvas" width="300" height="300"></canvas>
+      <div id="drawToolbar">
+        <label>Color</label>
+        <input type="color" id="colorPicker" value="#000000">
+        <label>Size</label>
+        <input type="range" id="brushSize" min="1" max="20" value="3">
+        <button id="clearCanvas">Clear</button>
+        <button id="sendDrawing">Send as Image</button>
+      </div>
+    </div>
+
+    <div id="insta-section">
+      <h3>Instagram Preview</h3>
+      <input type="text" id="instaLink" placeholder="Paste Instagram post/reel URL">
+      <button id="loadInsta">Share in Chat</button>
+    </div>
+  </div>
+
+  <div id="call-controls">
+    <input type="text" id="callTo" placeholder="Username to call">
+    <button id="startCall">Start Call</button>
+    <button id="endCall">End Call</button>
+    <div id="callTimer">Call Duration: 00:00</div>
+  </div>
+
+  <div id="incomingCallPopup" class="popup">
+    <div class="popup-content">
+      <p id="incomingCallText"></p>
+      <button id="acceptCall">Accept</button>
+      <button id="declineCall">Decline</button>
+    </div>
+  </div>
+
+  <audio id="remoteAudio" autoplay></audio>
+  <script src="script.js"></script>
+</body>
+</html>
