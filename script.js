@@ -1,3 +1,14 @@
+// Only https links on instagram.com (or a subdomain) are embedded.
+let instaScript = null;
+function safeInstagramUrl(raw) {
+  let u;
+  try { u = new URL(String(raw)); } catch { return null; }
+  const host = u.hostname.toLowerCase();
+  if (u.protocol !== "https:") return null;
+  if (host !== "instagram.com" && !host.endsWith(".instagram.com")) return null;
+  return u;
+}
+
 // ---------- Firebase ----------
 const firebaseConfig = {
   apiKey: "AIzaSyB-OvDBFB-F7AkLaxIuomhG_1WGB7DSV44",
@@ -78,21 +89,22 @@ function displayMessage(id, m){
   }
 
   // --- Instagram embeds ---
-  if (m.instaLink) {
+  const instaUrl = m.instaLink ? safeInstagramUrl(m.instaLink) : null;
+  if (instaUrl) {
     const holder = document.createElement("div");
-    holder.innerHTML = `
-      <blockquote class="instagram-media"
-        data-instgrm-permalink="${m.instaLink}?utm_source=ig_embed"
-        data-instgrm-version="14">
-      </blockquote>`;
+    const quote = document.createElement("blockquote");
+    quote.className = "instagram-media";
+    quote.setAttribute("data-instgrm-permalink", instaUrl.origin + instaUrl.pathname + "?utm_source=ig_embed");
+    quote.setAttribute("data-instgrm-version", "14");
+    holder.appendChild(quote);
     bubble.appendChild(holder);
-    // Load or re‑process Instagram embed script
+    // Load embed.js once; later messages re-process with it.
     if (window.instgrm) {
       window.instgrm.Embeds.process();
-    } else {
-      const s = document.createElement("script");
-      s.src = "https://www.instagram.com/embed.js";
-      document.body.appendChild(s);
+    } else if (!instaScript) {
+      instaScript = document.createElement("script");
+      instaScript.src = "https://www.instagram.com/embed.js";
+      document.body.appendChild(instaScript);
     }
   }
 
@@ -275,7 +287,7 @@ loadInsta.onclick=()=>{
   const me=usernameInput.value.trim(), peer=receiverInput.value.trim();
   const path=getChatPath(me,peer);
   if(!url||!path)return alert("Enter usernames and an Instagram URL!");
-  if(!url.includes("instagram.com"))return alert("Paste a valid link!");
+  if(!safeInstagramUrl(url))return alert("Paste a valid https://instagram.com link!");
   db.ref(path).push({sender:me,instaLink:url,timestamp:Date.now()});
   instaInput.value="";
   alert("Instagram link shared!");
